@@ -9,7 +9,7 @@ To install dependencies:
 
 To run the app: 
 ```bash
-python itit_db.py
+python init_db.py
 ```
 to load test data into the database, then:
 ```bash

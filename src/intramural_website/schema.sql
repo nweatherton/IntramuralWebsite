@@ -1,7 +1,10 @@
-DROP TABLE IF EXISTS test_table;
+DROP TABLE IF EXISTS Users;
 
-CREATE TABLE test_table (
-    test_1 INTEGER PRIMARY KEY,
-    test_2 INTEGER,
-    test_3 INTEGER
+CREATE TABLE Users (
+    userID INTEGER UNIQUE PRIMARY KEY,
+    playerID INTEGER UNIQUE,
+    email TEXT UNIQUE,
+    passwordHash TEXT,
+    accountType TEXT NOT NULL CHECK(accountType in ('player', 'scorekeeper','admin'))
+    --FOREIGN KEY (playerID) REFERENCES (players.playerID)
 );

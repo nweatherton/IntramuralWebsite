@@ -2,7 +2,8 @@ from flask import Flask
 import os
 
 def create_app():   
-    app = Flask(__name__, instance_relative_config=True)
+    app = Flask(__name__)
+    app.secret_key = "4"
     app.config.from_mapping(
             DATABASE = os.path.join(app.instance_path, "database.db")
         )

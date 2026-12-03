@@ -1,1 +1,1 @@
-INSERT INTO test_table VALUES (1,1,1), (2,3,4), (3,1,1);
+INSERT INTO Users VALUES (1,1,"one@gmail.com","hashashash","player"),(2,2,"two@gmail.com","hashashhash","scorekeeper"),(3,3,"three@gmail.com","hashashahs","admin");

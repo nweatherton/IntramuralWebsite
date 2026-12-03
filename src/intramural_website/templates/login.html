@@ -2,12 +2,53 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <title>My Website</title>
+    <title>Login</title>
     <link rel="stylesheet" href="./style.css">
   </head>
   <body>
     <main>
-        <h1>login page</h1>  
+        <h1>Login</h1>
+
+        {% if error %}
+          <p style="color: red;">{{ error }}</p>
+        {% endif %}
+
+        <form action="{{ url_for('main.login') }}" method="POST">
+          <div>
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required>
+          </div>
+          <br>
+            <div>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+            </div>
+          <br>
+        <button type="submit">Log In</button>
+        </form>
+
+        <table>
+          <thead>
+            <tr>
+              <th>userID</th>
+              <th>playerID</th>
+              <th>email</th>
+              <th>passwordHash</th>
+              <th>accountType</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in users %}
+              <tr>
+                <td>{{row[0]}}</td>
+                <td>{{row[1]}}</td>
+                <td>{{row[2]}}</td>
+                <td>{{row[3]}}</td>
+                <td>{{row[4]}}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>  
     </main>
     <script src="index.js"></script>
   </body>

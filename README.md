@@ -8,6 +8,7 @@ To install dependencies:
  ```
 
 To run the app: 
+
 ```bash
 python init_db.py
 ```

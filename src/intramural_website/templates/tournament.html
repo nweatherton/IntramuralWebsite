@@ -3,23 +3,32 @@
   <head>
     <meta charset="UTF-8">
     <title>My Website</title>
-    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   </head>
   <body>
     <main>
-        <h1>Tournament Bracket</h1> 
+        <h1>Team Standings</h1> 
         <a href="{{ url_for('main.index') }}">Home</a>
-        {% block content %}
-          <h1>{% block title %} Matches {% endblock %}</h1>
-          {% for match in matches %}
-            <div class="matches">
-              <p>{{ match['team1'] }} vs. {{ match['team2'] }}</p>
-              
-              <p>Winner: {{ match['winningTeam'] }}</p>
+        
+          <h1>Standings</h1>
+          {% for seed in seeds %}
+            <div class="seeds">
+              <p>{{ seed['teamName'] }}'s points: {{ seed['points'] }} </p>
             </div>
           {% endfor %}
-        {% endblock %}
-    </main>
-    <script src="index.js"></script>
+
+        <h1>Tournament Bracket</h1>
+        {% for match in bracket %}
+        <div class="teams">
+        {% if match['bye'] %}
+          {% set team = match['team1'] or match['team2'] %}
+          <p>{{ team['teamName'] }} gets a BYE</p>
+          {% else %}
+           <p>{{match['team1']['teamName'] }} vs. {{ match['team2']['teamName'] }}</p>
+           {% endif %}
+          </div>
+        {% endfor %}
+      </main>
+    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
   </body>
 </html>

@@ -3,13 +3,36 @@
   <head>
     <meta charset="UTF-8">
     <title>Schedule</title>
-    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   </head>
   <body>
     <main>
-        <h1>Schedule</h1>  
         <a href="{{ url_for('main.index') }}">Home</a>
-    </main>
-    <script src="index.js"></script>
+        <h1>Game Schedule</h1>
+          {% for date, games in matches|groupby('date') %}
+            <section class="perday">
+              {% for match in games %}
+                <div class="matches">
+                  <h3>{{ match.team1 }} vs. {{ match.team2 }}</h3>
+                  {% if match.score1 is not none and match.score2 is not none %}
+                  <p>Score: {{ match.score1 }} - {{ match.score2 }}</p>
+
+                  {% if match.score1 == match.score2 %}
+                      <p>Draw</p>
+                  {% else %}
+                      <p>Winner: {{ match.winningTeam }}</p>
+                  {% endif %}
+              {% else %}
+                  <p>Upcoming Game</p>
+              {% endif %}
+                </div>
+              {% endfor %}
+            </section>
+          {% else %}
+            <p>No games scheduled.</p>
+          {% endfor %}
+        </main>
+
+    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
   </body>
 </html>

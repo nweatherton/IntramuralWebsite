@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for
+from .bracket import calculate_seeds, create_bracket
 from .db import get_db #this is here to test db works
 import sqlite3
 
@@ -33,22 +34,29 @@ def login():
 
 @bp.route("/tournament")
 def tournament():
-    # matches = get_db().execute(
-    #     "SELECT * FROM games"
-    # ).fetchall()
-    # delete later
-    matches = [{"gameId": 1, "team1": 101, "team2": 102, "winningTeam": 101},
-        {"gameId": 2, "team1": 103, "team2": 104, "winningTeam": 104},
-        {"gameId": 3, "team1": 105, "team2": 106, "winningTeam": 105},
-        {"gameId": 4, "team1": 107, "team2": 108, "winningTeam": 108},
-        {"gameId": 5, "team1": 101, "team2": 104, "winningTeam": 104},
-        {"gameId": 6, "team1": 105, "team2": 108, "winningTeam": 105},
-        {"gameId": 7, "team1": 104, "team2": 105, "winningTeam": None}]
-    return render_template("tournament.html", matches=[dict(m) for m in matches])
+    teams = get_db().execute(
+        "SELECT teamID, teamName FROM teams"
+    ).fetchall()
+    matches = get_db().execute(
+            "SELECT team1, team2, score1, score2, winningTeam FROM games"
+        ).fetchall()
+
+    teams = [dict(t) for t in teams]
+    matches = [dict(m) for m in matches]
+    
+    seeds = calculate_seeds(teams, matches)
+    bracket = create_bracket(seeds)
+    
+    return render_template("tournament.html", seeds=seeds, bracket=bracket)
 
 @bp.route("/schedule")
 def schedule():
-    return render_template("schedule.html")
+    matches = get_db().execute(
+            #SQL statement to get team names, scores, and winning team
+            "SELECT t1.teamName AS team1, t2.teamName AS team2, g.date, g.score1, g.score2, tw.teamName AS winningTeam FROM games g JOIN teams t1 ON g.team1 = t1.teamID JOIN teams t2 ON g.team2 = t2.teamID LEFT JOIN teams tw ON g.winningTeam = tw.teamID ORDER BY g.date, g.gameID;"
+        ).fetchall()
+    
+    return render_template("schedule.html", matches=[dict(m) for m in matches])
 
 @bp.route("/testdata")
 def testdata():

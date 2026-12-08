@@ -3,6 +3,10 @@ body {
     font-family: sans-serif;
 }
 
+main {
+    margin: 1rem;
+}
+
 .navbar {
     display: flex;
     justify-content: space-between;

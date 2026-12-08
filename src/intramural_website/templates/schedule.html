@@ -9,7 +9,6 @@
   <body>
     {% block content %}
     <main>
-        <a href="{{ url_for('main.index') }}">Home</a>
         <h1>Game Schedule</h1>
           {% for date, games in matches|groupby('date') %}
             <section class="perday">

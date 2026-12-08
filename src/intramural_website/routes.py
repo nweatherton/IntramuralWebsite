@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 from .bracket import calculate_seeds, create_bracket
-from .db import get_db #this is here to test db works
+from .db import get_db
 import sqlite3
 
 bp = Blueprint("main", __name__)

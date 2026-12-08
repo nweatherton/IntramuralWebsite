@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for
+from werkzeug.security import generate_password_hash, check_password_hash
 from .bracket import calculate_seeds, create_bracket
 from .db import get_db #this is here to test db works
 import sqlite3
@@ -27,10 +28,16 @@ def login():
             else:
                 error = "Invalid username or password"
 
+    # remove this stuff
     testusers = get_db().execute(
         "SELECT * FROM Users"
     ).fetchall()
     return render_template("login.html", users=testusers, error=error)
+
+@bp.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("main.index"))
 
 @bp.route("/tournament")
 def tournament():
@@ -57,10 +64,3 @@ def schedule():
         ).fetchall()
     
     return render_template("schedule.html", matches=[dict(m) for m in matches])
-
-@bp.route("/testdata")
-def testdata():
-    rows = get_db().execute(
-        "SELECT * FROM test_table"
-    ).fetchall()
-    return {"test data": [dict(r) for r in rows]}

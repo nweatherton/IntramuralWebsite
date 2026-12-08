@@ -1,5 +1,21 @@
-DROP Table if exists players; 
-CREATE TABLE players (
+PRAGMA foreign_keys = OFF;
+
+DROP TABLE IF EXISTS teams;
+DROP TABLE IF EXISTS players;
+DROP TABLE IF EXISTS games;
+DROP TABLE IF EXISTS users;
+
+PRAGMA foreign_keys = ON;
+
+ CREATE TABLE teams (
+    teamCaptain INTEGER REFERENCES players(playerID),
+    teamName TEXT,
+    teamID INTEGER PRIMARY KEY,
+    FAA INTEGER CHECK (FAA IN (0, 1))
+);
+
+
+ CREATE TABLE players (
     playerID INTEGER PRIMARY KEY,
     firstName TEXT,
     lastName TEXT,
@@ -7,15 +23,7 @@ CREATE TABLE players (
     LFT INTEGER CHECK (LFT IN (0, 1))
 );
 
-DROP Table if exists teams; 
-CREATE TABLE teams (
-    teamCaptain INTEGER REFERENCES players(playerID),
-    teamName TEXT,
-    teamID INTEGER PRIMARY KEY,
-    FAA INTEGER CHECK (FAA IN (0, 1))
-);
 
-DROP table if exists games; 
 Create TABLE games (
 	gameID integer PRIMARY KEY,
 	team1 INTEGER not Null references teams(teamID), 
@@ -28,7 +36,6 @@ Create TABLE games (
 	CHECK (winningTeam = team1 or winningTeam = team2)
 ); 
 
-DROP table if exists users;
 CREATE TABLE users (
     userID INTEGER PRIMARY KEY AUTOINCREMENT,
     playerID INTEGER REFERENCES players(playerID),
@@ -37,5 +44,3 @@ CREATE TABLE users (
     accountType TEXT NOT NULL
     CHECK (accountType IN ('player', 'scorekeeper', 'admin'))
 );
-	
-

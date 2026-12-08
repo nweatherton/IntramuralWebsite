@@ -1,54 +1,3 @@
-
-PRAGMA foreign_keys = OFF;
-
--- Remove existing tables
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS games;
-DROP TABLE IF EXISTS players;
-DROP TABLE IF EXISTS teams;
-
-PRAGMA foreign_keys = ON;
-
--- =====================================
--- CREATE TABLES
--- =====================================
-
-CREATE TABLE teams (
-    teamCaptain INTEGER REFERENCES players(playerID),
-    teamName TEXT,
-    teamID INTEGER PRIMARY KEY,
-    FAA INTEGER CHECK (FAA IN (0, 1))
-);
-
-CREATE TABLE players (
-    playerID INTEGER PRIMARY KEY,
-    firstName TEXT,
-    lastName TEXT,
-    teamID INTEGER REFERENCES teams(teamID),
-    LFT INTEGER CHECK (LFT IN (0, 1))
-);
-
-CREATE TABLE games (
-    gameID INTEGER PRIMARY KEY,
-    team1 INTEGER NOT NULL REFERENCES teams(teamID),
-    team2 INTEGER NOT NULL REFERENCES teams(teamID),
-    date TEXT NOT NULL,
-    score1 INTEGER CHECK (score1 >= 0),
-    score2 INTEGER CHECK (score2 >= 0),
-    winningTeam INTEGER REFERENCES teams(teamID),
-    CHECK (team1 != team2),
-    CHECK (winningTeam = team1 OR winningTeam = team2)
-);
-
-CREATE TABLE users (
-    userID INTEGER PRIMARY KEY AUTOINCREMENT,
-    playerID INTEGER REFERENCES players(playerID),
-    email TEXT NOT NULL UNIQUE,
-    passwordHash TEXT NOT NULL,
-    accountType TEXT NOT NULL
-        CHECK (accountType IN ('player', 'scorekeeper', 'admin'))
-);
-
 -- =====================================
 -- INSERT DUMMY TEAMS
 -- =====================================
@@ -125,24 +74,25 @@ VALUES
 
 -- =====================================
 -- INSERT DUMMY USERS
+-- all passwords are "password"
 -- =====================================
 
 INSERT INTO users (playerID, email, passwordHash, accountType)
 VALUES
-    (1, 'john@example.com', 'dummyhash001', 'player'),
-    (2, 'michael@example.com', 'dummyhash002', 'player'),
-    (3, 'david@example.com', 'dummyhash003', 'player'),
-    (5, 'ryan@example.com', 'dummyhash004', 'player'),
-    (9, 'joshua@example.com', 'dummyhash005', 'player'),
-    (13, 'alex@example.com', 'dummyhash006', 'player'),
-    (17, 'connor@example.com', 'dummyhash007', 'player'),
-    (19, 'noah@example.com', 'dummyhash008', 'player'),
+    (1, 'john@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'player'),
+    (2, 'michael@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'player'),
+    (3, 'david@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'player'),
+    (5, 'ryan@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'player'),
+    (9, 'joshua@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'player'),
+    (13, 'alex@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'player'),
+    (17, 'connor@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'player'),
+    (19, 'noah@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'player'),
 
-    (NULL, 'scorekeeper1@example.com', 'dummyhash009', 'scorekeeper'),
-    (NULL, 'scorekeeper2@example.com', 'dummyhash010', 'scorekeeper'),
+    (NULL, 'scorekeeper1@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'scorekeeper'),
+    (NULL, 'scorekeeper2@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'scorekeeper'),
 
-    (NULL, 'admin1@example.com', 'dummyhash011', 'admin'),
-    (NULL, 'admin2@example.com', 'dummyhash012', 'admin');
+    (NULL, 'admin1@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'admin'),
+    (NULL, 'admin2@example.com', 'scrypt:32768:8:1$q8UExjxTjmEuIOmE$2b4d3af7ef1852fdd1fd554e63c3f21c232fca4d36578ddf79442eac1e1ed9b3c16cff077482aab2ec255f93e6b891accbae0ac1337a21fe2c5a5f8af014a50b', 'admin');
 
 -- =====================================
 -- VERIFY DATABASE
@@ -154,4 +104,3 @@ SELECT * FROM games;
 SELECT * FROM users;
 
 PRAGMA foreign_key_check;
-

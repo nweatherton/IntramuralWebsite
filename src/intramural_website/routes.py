@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, session, redirect, url_for
+from flask import Blueprint, render_template, request, session, redirect, url_for, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 from .bracket import calculate_seeds, create_bracket
 from .db import get_db #this is here to test db works
@@ -22,22 +22,71 @@ def login():
         password = request.form["password"]
 
         for row in users:
-            if row[0] == username and row[1] == password:
+            if row[0] == username and check_password_hash(row[1],password):
                 session["user"] = username
                 return redirect(url_for("main.index"))
             else:
                 error = "Invalid username or password"
 
-    # remove this stuff
-    testusers = get_db().execute(
-        "SELECT * FROM Users"
-    ).fetchall()
-    return render_template("login.html", users=testusers, error=error)
+    return render_template("login.html", error=error)
 
 @bp.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("main.index"))
+
+@bp.route("/register", methods=["GET","POST"])
+def register():
+    error = None
+
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        fname = request.form.get("fname")
+        lname = request.form.get("lname")
+
+        if not username or not password or not fname or not lname:
+            error = "All fields are required"
+            return redirect(url_for("main.register"), error=error)
+
+        password = generate_password_hash(password)
+        conn = get_db()
+
+        try:
+            with conn:
+                cursor = conn.execute(
+                    "INSERT INTO players (firstName, lastName, teamID, LFT) VALUES (?, ?, NULL, 0)",
+                    (fname, lname)
+                )
+                player_id = cursor.lastrowid
+
+                conn.execute(
+                    "INSERT INTO users (playerID, email, passwordHash, accountType) VALUES (?, ?, ?, ?)",
+                    (player_id, username, password, "player")
+                )
+
+            flash("Account created! Please sign in.")
+            return redirect(url_for("main.login"))
+        except sqlite3.IntegrityError:
+            error="Account already exists. Please choose another."
+            return redirect(url_for("main.register"))
+        finally: conn.close()
+
+    return render_template("register.html", error=error)
+
+@bp.route("/account")
+def account():
+    if "user" not in session:
+        return redirect(url_for("main.login"))
+
+    #put stuff here later
+    #options change if account type is scorekeeper or admin
+    #player accounts can change looking for team stuff
+    #team captains can change team info 
+    #so on and so on
+
+    return render_template("account.html")
+
 
 @bp.route("/tournament")
 def tournament():

@@ -27,30 +27,8 @@
             </div>
           <br>
         <button type="submit">Log In</button>
+        <a href="{{ url_for('main.register') }}">Sign Up</a>
         </form>
-
-        <table>
-          <thead>
-            <tr>
-              <th>userID</th>
-              <th>playerID</th>
-              <th>email</th>
-              <th>passwordHash</th>
-              <th>accountType</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for row in users %}
-              <tr>
-                <td>{{row[0]}}</td>
-                <td>{{row[1]}}</td>
-                <td>{{row[2]}}</td>
-                <td>{{row[3]}}</td>
-                <td>{{row[4]}}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>  
     </main>
     {% endblock %}
     <script src="index.js"></script>

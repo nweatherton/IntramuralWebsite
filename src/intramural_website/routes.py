@@ -13,20 +13,25 @@ def index():
 @bp.route("/login", methods=["GET","POST"])
 def login():
     error = None
-    users = get_db().execute(
-        "SELECT email, passwordHash FROM Users"
-    ).fetchall()
 
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
 
-        for row in users:
-            if row[0] == username and check_password_hash(row[1],password):
-                session["user"] = username
-                return redirect(url_for("main.index"))
-            else:
-                error = "Invalid username or password"
+        user = (
+            get_db().execute(
+                "SELECT u.email, u.passwordHash, p.firstName, u.playerID FROM users u INNER JOIN players p ON u.playerID = p.playerID WHERE email = ?",
+                (username,),
+            )
+            .fetchone()
+        )
+
+        if user and check_password_hash(user[1], password):
+            session["user"] = user[0]
+            session["fname"] = user[2]
+            return redirect(url_for("main.index"))
+        else:
+            error = "Invalid username or password"
 
     return render_template("login.html", error=error)
 
@@ -79,13 +84,37 @@ def account():
     if "user" not in session:
         return redirect(url_for("main.login"))
 
-    #put stuff here later
-    #options change if account type is scorekeeper or admin
-    #player accounts can change looking for team stuff
-    #team captains can change team info 
-    #so on and so on
+    email = session["user"]
+    fname = session["fname"]
 
-    return render_template("account.html")
+    account_type = get_db().execute(
+        "SELECT accountType FROM users WHERE email = ?",
+        (email,),
+    ).fetchone()[0]
+
+    captains = [row[0] for row in get_db().execute(
+        "SELECT teamCaptain FROM teams"
+    ).fetchall()]
+
+    user_data = {}
+
+    #check if player, then if captain
+    if account_type == "player":
+        user_data["playerID"] = get_db().execute(
+            "SELECT playerID FROM users WHERE email = ?",
+            (email,),
+        ).fetchone()[0]
+        if user_data["playerID"] in captains:
+            user_data["captain"] = True
+        else: user_data["captain"] = False
+        user_data["team_info"] = get_db().execute(
+            "SELECT * FROM teams WHERE teamID = (SELECT teamID FROM players WHERE playerID = ?)",
+            (user_data["playerID"],),
+        ).fetchone()
+
+    #gotta add admin/scorekeeper account paegs
+
+    return render_template("account.html", fname=fname, user_data = user_data)
 
 
 @bp.route("/tournament")

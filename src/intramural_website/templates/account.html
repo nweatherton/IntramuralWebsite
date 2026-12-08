@@ -9,7 +9,14 @@
   <body>
     {% block content %}
     <main>
-        Meow
+        <h1>Hello <b>{{ fname|capitalize }}</b>!</h1>
+        <div>
+            {% if user_data.team_info %}
+                <p>Team: {{ user_data.team_info["teamName"] }}</p>
+            {% else %}
+                <p>No team assigned.</p>
+            {% endif %}
+        </div>
     </main>
     {% endblock %}
   </body>

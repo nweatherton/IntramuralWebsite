@@ -1,36 +1,38 @@
-{% extends "base.html" %}
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <title>{% block title %}Tournament{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  </head>
-  <body>
-    {% block content %}
-    <main>
-        <h1>Team Standings</h1> 
-        
-          <h1>Standings</h1>
-          {% for seed in seeds %}
-            <div class="seeds">
-              <p>{{ seed['teamName'] }}'s points: {{ seed['points'] }} </p>
-            </div>
-          {% endfor %}
 
-        <h1>Tournament Bracket</h1>
-        {% for match in bracket %}
-        <div class="teams">
-        {% if match['bye'] %}
-          {% set team = match['team1'] or match['team2'] %}
-          <p>{{ team['teamName'] }} gets a BYE</p>
+{% extends "base.html" %}
+
+{% block title %}Tournament{% endblock %}
+
+{% block content %}
+<main>
+  <h1>Team Standings</h1>
+
+  {% for seed in seeds %}
+    <div class="seeds">
+      <p>#{{ seed['seed'] }} {{ seed['teamName'] }} — {{ seed['points'] }} points</p>
+    </div>
+  {% endfor %}
+
+  <h1>Tournament Bracket</h1>
+
+<div class="bracket">
+  {% for round in bracket %}
+    <div class="round">
+      <h2>{% if loop.last %}Final{% else %}Round {{ loop.index }}{% endif %}</h2>
+
+      {% for match in round %}
+        <div class="match">
+          {% if match['bye'] %}
+            <p>{{ (match['team1'] or match['team2'])['teamName'] }}</p>
+            <p class="bye">BYE</p>
           {% else %}
-           <p>{{match['team1']['teamName'] }} vs. {{ match['team2']['teamName'] }}</p>
-           {% endif %}
-          </div>
-        {% endfor %}
-      </main>
-    {% endblock %}
-    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
-  </body>
-</html>
+            <p>{{ match['team1']['teamName'] if match['team1'] else 'TBD' }}</p>
+            <p>{{ match['team2']['teamName'] if match['team2'] else 'TBD' }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>
+</main>
+{% endblock %}

@@ -24,3 +24,22 @@ main {
 .navbar a:hover {
     color: #d2d2d2;
 }
+
+.bracket {
+    display: flex;
+    gap: 30px;
+    overflow-x: auto;
+}
+
+.round { 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-around; 
+    min-width: 180px; }
+
+.match {
+    border: 1px solid gray;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 20px;
+}

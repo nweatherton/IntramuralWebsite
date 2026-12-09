@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash
 from werkzeug.security import generate_password_hash, check_password_hash
-from .bracket import calculate_seeds, create_bracket
+from .bracket import calculate_seeds, make_tournament
 from .db import get_db
 import sqlite3
 
@@ -130,7 +130,7 @@ def tournament():
     matches = [dict(m) for m in matches]
     
     seeds = calculate_seeds(teams, matches)
-    bracket = create_bracket(seeds)
+    bracket = make_tournament(seeds)
     
     return render_template("tournament.html", seeds=seeds, bracket=bracket)
 

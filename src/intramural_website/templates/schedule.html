@@ -25,6 +25,13 @@
                   {% endif %}
               {% else %}
                   <p>Upcoming Game</p>
+                  <!-- turn '2026-11-10' into November 10, 2026 -->
+                  {% set months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}
+                  {% set parts = (match.date | string).split('-') %}
+
+                  <time datetime="{{ match.date }}">
+                    {{ months[parts[1] | int - 1] }} {{ parts[2] | int }}, {{ parts[0] }}
+                  </time>
               {% endif %}
                 </div>
               {% endfor %}

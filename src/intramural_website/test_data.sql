@@ -8,7 +8,12 @@ VALUES
     (2, 'Wolves', 0, NULL),
     (3, 'Eagles', 0, NULL),
     (4, 'Bears', 0, NULL),
-    (5, 'Free Agents', 1, NULL);
+    (5, 'Alligators', 1, NULL),
+    (6, 'Team 1', 0, NULL),
+    (7, 'Team 2', 0, NULL),
+    (8, 'Team 3', 0, NULL),
+    (9, 'Team 4', 0, NULL),
+    (10, 'Team 5', 1, NULL);
 
 -- =====================================
 -- INSERT DUMMY PLAYERS

@@ -20,7 +20,7 @@ def login():
 
         user = (
             get_db().execute(
-                "SELECT u.email, u.passwordHash, p.firstName, u.playerID FROM users u INNER JOIN players p ON u.playerID = p.playerID WHERE email = ?",
+                "SELECT u.email, u.passwordHash, p.firstName, u.playerID FROM users u LEFT JOIN players p ON u.playerID = p.playerID WHERE email = ?",
                 (username,),
             )
             .fetchone()
@@ -97,6 +97,8 @@ def account():
     ).fetchall()]
 
     user_data = {}
+    is_admin = False
+    is_scorekeeper = False
 
     #check if player, then if captain
     if account_type == "player":
@@ -113,9 +115,33 @@ def account():
         ).fetchone()
 
     #gotta add admin/scorekeeper account paegs
+    if account_type == "admin":
+        is_admin = True
 
-    return render_template("account.html", fname=fname, user_data = user_data)
+    if account_type == "scorekeeper":
+        is_scorekeeper = True
 
+    games = get_db().execute(
+        "SELECT g.gameID, t1.teamName AS team1_name, t2.teamName AS team2_name, g.score1, g.score2 FROM games g JOIN teams t1 ON g.team1 = t1.teamID JOIN teams t2 ON g.team2 = t2.teamID"
+    ).fetchall() if is_scorekeeper else []
+
+    return render_template("account.html", fname=fname, user_data = user_data, is_admin = is_admin, is_scorekeeper = is_scorekeeper, games = games)
+
+@bp.route("/update_score", methods = ["POST"])
+def update_score():
+    game_id = request.form.get("game_id")
+
+    team1_score = request.form.get("team1_score")
+    team2_score = request.form.get("team2_score")
+
+    get_db().execute(
+        "UPDATE games SET score1 = ?, score2 = ? WHERE gameID = ?",
+        (team1_score, team2_score, game_id,),
+    )
+
+    get_db().commit()
+
+    return redirect("/account")
 
 @bp.route("/tournament")
 def tournament():
